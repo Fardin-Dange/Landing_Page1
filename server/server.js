@@ -1,44 +1,56 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import connectDB from "./config/db.js";
-import contactRoutes from "./routes/ContactRoutes.js";
-import subscriberUser from "./routes/SubscribeRoute.js";
-import partnerRoutes from "./routes/PartnerRoutes.js";
-import contactSupportRoutes from "./routes/ContactSupportRoutes.js";
-
 
 dotenv.config();
 
 const app = express();
 
-// Simple CORS configuration for Vercel deployment
+// Enable CORS for all routes - most permissive for Vercel
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  
+  if (req.method === 'OPTIONS') {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    return res.status(200).end();
+  }
+  
+  next();
+});
+
 app.use(cors({
-  origin: [
-    "https://landing-page1-swart-seven.vercel.app",  // Your frontend
-    "https://landing-page1-3uca-9jsghzf92-fardin-danges-projects-3d973147.vercel.app",  // Your backend
-    "http://localhost:3000",
-    "http://localhost:5173"
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  origin: true,
   credentials: true
 }));
 
-// Additional preflight handling
-app.options('*', cors());
-
 app.use(express.json());
 
-connectDB();
-
-app.use("/api/contacts", contactRoutes);
-app.use("/api/subscribe", subscriberUser);
-app.use("/api/partner", partnerRoutes);
-app.use("/api/support-tickets", contactSupportRoutes);
-
+// Test endpoints first
 app.get("/", (req, res) => {
   res.send("Backend running 🚀");
+});
+
+app.get("/test", (req, res) => {
+  res.json({ 
+    message: "Backend is working!",
+    method: req.method,
+    origin: req.headers.origin,
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.post("/test", (req, res) => {
+  res.json({ 
+    message: "POST request working!",
+    data: req.body,
+    origin: req.headers.origin,
+    timestamp: new Date().toISOString()
+  });
 });
 
 app.get("/health", (req, res) => {
@@ -49,16 +61,40 @@ app.get("/health", (req, res) => {
   });
 });
 
-app.get("/test", (req, res) => {
-  res.json({ 
-    message: "Backend is working!",
-    method: req.method,
-    headers: req.headers
-  });
+// Simple partner endpoint without database
+app.post("/api/partner/apply", (req, res) => {
+  try {
+    console.log('Partner application received:', req.body);
+    res.json({
+      success: true,
+      message: "Partner application received successfully",
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Partner endpoint error:', error);
+    res.status(500).json({
+      success: false,
+      message: "Server error"
+    });
+  }
 });
 
-// app.listen(5000, ()=> {
-//   console.log('Listening');
-// })
+// Simple contact endpoint without database
+app.post("/api/contacts", (req, res) => {
+  try {
+    console.log('Contact form received:', req.body);
+    res.json({
+      success: true,
+      message: "Contact form submitted successfully",
+      data: req.body
+    });
+  } catch (error) {
+    console.error('Contact endpoint error:', error);
+    res.status(500).json({
+      success: false,
+      message: "Server error"
+    });
+  }
+});
 
 export default app;
