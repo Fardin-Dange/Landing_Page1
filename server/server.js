@@ -14,7 +14,12 @@ const app = express();
 
 // Simple CORS configuration for Vercel deployment
 app.use(cors({
-  origin: true, // Allow all origins
+  origin: [
+    "https://landing-page1-swart-seven.vercel.app",  // Your frontend
+    "https://landing-page1-3uca-9jsghzf92-fardin-danges-projects-3d973147.vercel.app",  // Your backend
+    "http://localhost:3000",
+    "http://localhost:5173"
+  ],
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true
