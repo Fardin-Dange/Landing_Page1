@@ -29,11 +29,20 @@ const Partners = () => {
     setError('');
 
     try {
-      await partnerAPI.apply(formData);
-      setApplicationSent(true);
-      setFormData({ companyName: '', name: '', email: '', message: '' });
+      console.log('Submitting partner application:', formData);
+      const response = await partnerAPI.apply(formData);
+      console.log('Partner API response:', response);
+      
+      if (response.success) {
+        setApplicationSent(true);
+        setFormData({ companyName: '', name: '', email: '', message: '' });
+      } else {
+        setError(response.message || 'Failed to submit application');
+      }
     } catch (err) {
-      setError(err.message || 'Failed to submit application. Please try again.');
+      console.error('Partner submission error:', err);
+      const errorMessage = err.message || err.data?.message || 'Failed to submit application. Please try again.';
+      setError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }

@@ -1,13 +1,61 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// Detect environment and set appropriate API URL
+const getApiBaseUrl = () => {
+  // Always use the full backend URL for production
+  if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+    return 'https://landing-page1-3uca-9jsghzf92-fardin-danges-projects-3d973147.vercel.app';
+  }
+  
+  // Development - use environment variable or localhost
+  return import.meta.env.VITE_API_URL || 'http://localhost:5000';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+  // Add timeout for better error handling
+  timeout: 10000,
 });
+
+// Add request interceptor for better error handling
+api.interceptors.request.use(
+  (config) => {
+    console.log('API Request:', config.method?.toUpperCase(), config.url, config.data);
+    return config;
+  },
+  (error) => {
+    console.error('Request Error:', error);
+    return Promise.reject(error);
+  }
+);
+
+// Add response interceptor for better error handling
+api.interceptors.response.use(
+  (response) => {
+    console.log('API Response:', response.config.method?.toUpperCase(), response.config.url, response.status);
+    return response;
+  },
+  (error) => {
+    console.error('Response Error:', error.response?.status, error.response?.data, error.message);
+    
+    // Provide more detailed error information
+    const errorMessage = error.response?.data?.message || 
+                      error.response?.data?.error || 
+                      error.message || 
+                      'Request failed. Please try again.';
+    
+    return Promise.reject({
+      message: errorMessage,
+      status: error.response?.status,
+      data: error.response?.data
+    });
+  }
+);
 
 // Partner API endpoints
 export const partnerAPI = {
