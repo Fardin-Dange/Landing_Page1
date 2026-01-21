@@ -41,8 +41,14 @@ const Partners = () => {
       }
     } catch (err) {
       console.error('Partner submission error:', err);
-      const errorMessage = err.message || err.data?.message || 'Failed to submit application. Please try again.';
-      setError(errorMessage);
+      
+      // Handle CORS errors specifically
+      if (err.isCorsError) {
+        setError('CORS error: Please ensure backend is deployed and accessible. Try refreshing the page.');
+      } else {
+        const errorMessage = err.message || err.data?.message || 'Failed to submit application. Please try again.';
+        setError(errorMessage);
+      }
     } finally {
       setIsSubmitting(false);
     }

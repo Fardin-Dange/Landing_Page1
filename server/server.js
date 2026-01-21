@@ -25,6 +25,9 @@ app.use(cors({
   credentials: true
 }));
 
+// Additional preflight handling
+app.options('*', cors());
+
 app.use(express.json());
 
 connectDB();

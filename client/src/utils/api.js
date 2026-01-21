@@ -20,6 +20,7 @@ const api = axios.create({
   },
   // Add timeout for better error handling
   timeout: 10000,
+  withCredentials: true, // Important for CORS
 });
 
 // Add request interceptor for better error handling
@@ -43,6 +44,11 @@ api.interceptors.response.use(
   (error) => {
     console.error('Response Error:', error.response?.status, error.response?.data, error.message);
     
+    // Handle CORS errors specifically
+    if (error.message?.includes('CORS') || error.message?.includes('Network Error')) {
+      console.warn('CORS/Network Error detected - this might be a deployment issue');
+    }
+    
     // Provide more detailed error information
     const errorMessage = error.response?.data?.message || 
                       error.response?.data?.error || 
@@ -52,7 +58,8 @@ api.interceptors.response.use(
     return Promise.reject({
       message: errorMessage,
       status: error.response?.status,
-      data: error.response?.data
+      data: error.response?.data,
+      isCorsError: error.message?.includes('CORS') || error.message?.includes('Network Error')
     });
   }
 );
